@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Camp Margo Activities</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f5f4f0;
+    --border: #e1ded5;
+    --text: #1f1d1a;
+    --text-soft: #6b6760;
+    --text-faint: #9d9890;
+    --accent: #185fa5;
+    --accent-bg: #e6f1fb;
+    --accent-border: #85b7eb;
+    --danger: #a32d2d;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-soft);
+    color: var(--text);
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button:hover { background: var(--bg-soft); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+  button.danger-text { color: var(--danger); }
+  input[type="text"], input[type="date"], input[type="time"] {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    width: 100%;
+  }
+  label {
+    font-size: 12px;
+    color: var(--text-soft);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .card {
+    background: var(--bg-soft);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    table-layout: fixed;
+  }
+  col.when { width: 18%; }
+  col.event { width: 32%; }
+  col.who { width: 28%; }
+  col.actions { width: 22%; }
+  th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-soft);
+    padding: 10px 12px;
+    background: var(--bg-soft);
+  }
+  td {
+    padding: 12px;
+    vertical-align: top;
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+    word-break: break-word;
+  }
+  .event-name { font-weight: 600; }
+  .row-past .event-name,
+  .row-past .when-text,
+  .row-past .time-sub {
+    text-decoration: line-through;
+    color: var(--text-faint);
+  }
+  .past-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+    margin-left: 6px;
+    text-decoration: none;
+  }
+  .muted { color: var(--text-faint); font-size: 13px; }
+  .time-sub { font-size: 12px; color: var(--text-faint); }
+  .signup-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .signup-line button {
+    padding: 1px 6px;
+    font-size: 11px;
+    border: none;
+    background: none;
+    color: var(--text-faint);
+  }
+  .row-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .row-actions button { white-space: nowrap; }
+  .empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-faint);
+    font-size: 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .modal p.title { font-weight: 600; font-size: 15px; margin: 0 0 2px; }
+  .modal p.sub { font-size: 13px; color: var(--text-soft); margin: 0 0 14px; }
+  .modal-buttons { display: flex; gap: 8px; margin-top: 14px; }
+  .status-banner {
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .status-banner.error {
+    background: #fcebeb;
+    color: var(--danger);
+    border-color: #f09595;
+  }
+  .saving-pill { font-size: 12px; color: var(--text-faint); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="setupBanner" class="status-banner" style="display:none;"></div>
+
+  <div class="top-row">
+    <h1>Camp Margo Activities</h1>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="savingPill" class="saving-pill" style="display:none;">Saving...</span>
+      <button class="primary" id="addEventBtn">+ Add an event</button>
+    </div>
+  </div>
+
+  <div class="card" id="addCard" style="display:none;">
+    <div class="field-row">
+      <div>
+        <label for="newDate">Date</label>
+        <input type="date" id="newDate" />
+      </div>
+      <div>
+        <label for="newTime">Time</label>
+        <input type="time" id="newTime" />
+      </div>
+    </div>
+    <label for="newEvent">Event</label>
+    <input type="text" id="newEvent" placeholder="e.g. Trivia night at Joe's" style="margin-bottom:12px;" />
+    <div class="modal-buttons">
+      <button class="primary" id="saveEventBtn">Add to table</button>
+      <button id="cancelEventBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div id="emptyState" class="empty-state" style="display:none;">No events yet. Add the first one.</div>
+
+  <table id="eventsTable" style="display:none;">
+    <colgroup>
+      <col class="when" /><col class="event" /><col class="who" /><col class="actions" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th>When</th>
+        <th>Event</th>
+        <th>Who's in</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+</div>
+
+<div class="overlay" id="signupOverlay">
+  <div class="modal">
+    <p class="title" id="signupEventName"></p>
+    <p class="sub" id="signupEventWhen"></p>
+    <label for="signupNameInput">Your name</label>
+    <input type="text" id="signupNameInput" placeholder="e.g. Jordan" />
+    <div class="modal-buttons">
+      <button class="primary" id="confirmSignupBtn">Confirm</button>
+      <button id="cancelSignupBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <p class="title" style="margin-bottom:12px;">Edit event</p>
+    <div class="field-row">
+      <div>
+        <label for="editDate">Date</label>
+        <input type="date" id="editDate" />
+      </div>
+      <div>
+        <label for="editTime">Time</label>
+        <input type="time" id="editTime" />
+      </div>
+    </div>
+    <label for="editEvent">Event</label>
+    <input type="text" id="editEvent" placeholder="e.g. Trivia night at Joe's" style="margin-bottom:4px;" />
+    <div class="modal-buttons">
+      <button class="primary" id="saveEditBtn">Save changes</button>
+      <button id="cancelEditBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+  CONFIGURE THESE TWO VALUES before using this file:
+  1. BIN_ID  -> the ID of your JSONBin.io bin
+  2. API_KEY -> your JSONBin.io X-Master-Key (or X-Access-Key)
+  See the setup instructions provided alongside this file.
+*/
+const BIN_ID = "6a3af539da38895dfef3fe7e";
+const API_KEY = "$2a$10$3dLLph5YlJpi7xaY2OQUVu7CyM185xR2RO0aO4C9i5vRA9zpykoXW";
+
+const BASE_URL = "https://api.jsonbin.io/v3/b/" + BIN_ID;
+const POLL_MS = 4000;
+
+let rows = [];
+let lastSavedJson = null;
+let signupForRowId = null;
+let editForRowId = null;
+let configured = BIN_ID.indexOf("PASTE_") === -1 && API_KEY.indexOf("PASTE_") === -1;
+
+const setupBanner = document.getElementById("setupBanner");
+const savingPill = document.getElementById("savingPill");
+const addCard = document.getElementById("addCard");
+const emptyState = document.getElementById("emptyState");
+const eventsTable = document.getElementById("eventsTable");
+const tableBody = document.getElementById("tableBody");
+const signupOverlay = document.getElementById("signupOverlay");
+const editOverlay = document.getElementById("editOverlay");
+
+function uid() {
+  return "row_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function formatTime(timeStr) {
+  if (!timeStr) return "";
+  const parts = timeStr.split(":");
+  if (parts.length < 2) return timeStr;
+  let hours = parseInt(parts[0], 10);
+  const minutes = parts[1];
+  if (isNaN(hours)) return timeStr;
+  const period = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12;
+  if (hours === 0) hours = 12;
+  return hours + ":" + minutes + " " + period;
+}
+
+function rowDateTime(row) {
+  if (!row.date) return null;
+  const timePart = row.time ? row.time : "00:00";
+  const d = new Date(row.date + "T" + timePart + ":00");
+  if (isNaN(d.getTime())) return null;
+  return d;
+}
+
+function sortKey(row) {
+  const dt = rowDateTime(row);
+  if (dt) return dt.getTime();
+  return Infinity;
+}
+
+function sortRows(list) {
+  return list.slice().sort((a, b) => sortKey(a) - sortKey(b));
+}
+
+function isPast(row) {
+  const dt = rowDateTime(row);
+  if (!dt) return false;
+  if (row.time) return dt.getTime() < Date.now();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return dt.getTime() < today.getTime();
+}
+
+function showBanner(message, isError) {
+  setupBanner.textContent = message;
+  setupBanner.className = "status-banner" + (isError ? " error" : "");
+  setupBanner.style.display = "block";
+}
+
+function hideBanner() {
+  setupBanner.style.display = "none";
+}
+
+async function loadRows(silent) {
+  if (!configured) {
+    showBanner("This page isn't connected to a backend yet. Open this file in a text editor and fill in BIN_ID and API_KEY at the top of the script, following the setup instructions.", true);
+    return;
+  }
+  try {
+    const res = await fetch(BASE_URL + "/latest", {
+      headers: { "X-Master-Key": API_KEY }
+    });
+    if (!res.ok) throw new Error("Request failed: " + res.status);
+    const data = await res.json();
+    const remoteRows = (data && data.record && Array.isArray(data.record.rows)) ? data.record.rows : [];
+    const asJson = JSON.stringify(remoteRows);
+    if (asJson !== lastSavedJson) {
+      lastSavedJson = asJson;
+      rows = remoteRows;
+      render();
+    }
+    if (!silent) hideBanner();
+  } catch (err) {
+    if (!silent) {
+      showBanner("Could not load the events table. Check your internet connection, or check that BIN_ID and API_KEY are correct.", true);
+    }
+  }
+}
+
+async function saveRows() {
+  if (!configured) {
+    showBanner("This page isn't connected to a backend yet. Fill in BIN_ID and API_KEY at the top of the script.", true);
+    return;
+  }
+  savingPill.style.display = "inline";
+  lastSavedJson = JSON.stringify(rows);
+  try {
+    const res = await fetch(BASE_URL, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Master-Key": API_KEY
+      },
+      body: JSON.stringify({ rows: rows })
+    });
+    if (!res.ok) throw new Error("Save failed: " + res.status);
+    hideBanner();
+  } catch (err) {
+    showBanner("Your change saved locally but could not sync. Check your connection and try again.", true);
+  }
+  savingPill.style.display = "none";
+}
+
+function render() {
+  if (rows.length === 0) {
+    emptyState.style.display = "block";
+    eventsTable.style.display = "none";
+    return;
+  }
+  emptyState.style.display = "none";
+  eventsTable.style.display = "table";
+
+  const sorted = sortRows(rows);
+
+  tableBody.innerHTML = sorted.map((row) => {
+    const past = isPast(row);
+    const rowClass = past ? "row-past" : "";
+    const pastTag = past ? '<span class="past-tag">Past</span>' : "";
+
+    const whenHtml = row.date
+      ? '<span class="when-text">' + escapeHtml(formatDate(row.date)) + '</span>' + (row.time ? '<div class="time-sub">' + escapeHtml(formatTime(row.time)) + '</div>' : "")
+      : '<span class="muted">No date</span>' + (row.time ? '<div class="time-sub">' + escapeHtml(formatTime(row.time)) + '</div>' : "");
+
+    const signupsHtml = (row.signups && row.signups.length > 0)
+      ? row.signups.map((s) =>
+          '<div class="signup-line"><span>' + escapeHtml(s.name) + '</span>' +
+          '<button onclick="removeSignup(\'' + row.id + '\',\'' + s.id + '\')" aria-label="Remove signup">x</button></div>'
+        ).join("")
+      : '<span class="muted">No one yet</span>';
+
+    return (
+      '<tr class="' + rowClass + '">' +
+        '<td>' + whenHtml + pastTag + '</td>' +
+        '<td><span class="event-name">' + escapeHtml(row.event) + '</span></td>' +
+        '<td>' + signupsHtml + '</td>' +
+        '<td><div class="row-actions">' +
+          '<button onclick="openSignup(\'' + row.id + '\')">Sign up</button>' +
+          '<button onclick="openEdit(\'' + row.id + '\')">Edit</button>' +
+          '<button class="danger-text" onclick="removeRow(\'' + row.id + '\')" aria-label="Remove event" title="Remove event">Remove</button>' +
+        '</div></td>' +
+      '</tr>'
+    );
+  }).join("");
+}
+
+function openSignup(rowId) {
+  const row = rows.find((r) => r.id === rowId);
+  if (!row) return;
+  signupForRowId = rowId;
+  document.getElementById("signupEventName").textContent = row.event;
+  const whenText = (row.date ? formatDate(row.date) : "No date set") + (row.time ? " at " + formatTime(row.time) : "");
+  document.getElementById("signupEventWhen").textContent = whenText;
+  document.getElementById("signupNameInput").value = "";
+  signupOverlay.classList.add("open");
+  document.getElementById("signupNameInput").focus();
+}
+
+function closeSignup() {
+  signupOverlay.classList.remove("open");
+  signupForRowId = null;
+}
+
+function confirmSignup() {
+  const name = document.getElementById("signupNameInput").value.trim();
+  if (!name || !signupForRowId) return;
+  rows = rows.map((r) =>
+    r.id === signupForRowId ? Object.assign({}, r, { signups: (r.signups || []).concat([{ id: uid(), name: name }]) }) : r
+  );
+  render();
+  saveRows();
+  closeSignup();
+}
+
+function removeSignup(rowId, signupId) {
+  rows = rows.map((r) =>
+    r.id === rowId ? Object.assign({}, r, { signups: (r.signups || []).filter((s) => s.id !== signupId) }) : r
+  );
+  render();
+  saveRows();
+}
+
+function removeRow(rowId) {
+  if (!confirm("Remove this event from the table?")) return;
+  rows = rows.filter((r) => r.id !== rowId);
+  render();
+  saveRows();
+}
+
+function openEdit(rowId) {
+  const row = rows.find((r) => r.id === rowId);
+  if (!row) return;
+  editForRowId = rowId;
+  document.getElementById("editDate").value = row.date || "";
+  document.getElementById("editTime").value = row.time || "";
+  document.getElementById("editEvent").value = row.event || "";
+  editOverlay.classList.add("open");
+  document.getElementById("editEvent").focus();
+}
+
+function closeEdit() {
+  editOverlay.classList.remove("open");
+  editForRowId = null;
+}
+
+function saveEdit() {
+  if (!editForRowId) return;
+  const date = document.getElementById("editDate").value;
+  const time = document.getElementById("editTime").value;
+  const event = document.getElementById("editEvent").value.trim();
+  if (!event) return;
+  rows = rows.map((r) =>
+    r.id === editForRowId ? Object.assign({}, r, { date: date, time: time, event: event }) : r
+  );
+  render();
+  saveRows();
+  closeEdit();
+}
+
+document.getElementById("addEventBtn").addEventListener("click", () => {
+  document.getElementById("newDate").value = "";
+  document.getElementById("newTime").value = "";
+  document.getElementById("newEvent").value = "";
+  addCard.style.display = "block";
+  document.getElementById("newEvent").focus();
+});
+
+document.getElementById("cancelEventBtn").addEventListener("click", () => {
+  addCard.style.display = "none";
+});
+
+document.getElementById("saveEventBtn").addEventListener("click", () => {
+  const date = document.getElementById("newDate").value;
+  const time = document.getElementById("newTime").value;
+  const event = document.getElementById("newEvent").value.trim();
+  if (!event) return;
+  rows.push({ id: uid(), date: date, time: time, event: event, signups: [] });
+  render();
+  saveRows();
+  addCard.style.display = "none";
+});
+
+document.getElementById("confirmSignupBtn").addEventListener("click", confirmSignup);
+document.getElementById("cancelSignupBtn").addEventListener("click", closeSignup);
+document.getElementById("signupNameInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") confirmSignup();
+});
+signupOverlay.addEventListener("click", (e) => {
+  if (e.target === signupOverlay) closeSignup();
+});
+
+document.getElementById("saveEditBtn").addEventListener("click", saveEdit);
+document.getElementById("cancelEditBtn").addEventListener("click", closeEdit);
+document.getElementById("editEvent").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") saveEdit();
+});
+editOverlay.addEventListener("click", (e) => {
+  if (e.target === editOverlay) closeEdit();
+});
+
+loadRows(false);
+setInterval(() => loadRows(true), POLL_MS);
+</script>
+</body>
+</html>
